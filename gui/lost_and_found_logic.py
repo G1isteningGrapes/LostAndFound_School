@@ -1,5 +1,6 @@
 # Logic: takes the data from the GUI dropdowns, sorts it, and stores it.
-import config
+#from database.database import get_item_types, get_locations
+from .config import items
 import json
 from datetime import datetime
 
@@ -11,7 +12,7 @@ STATUS_CLAIMED = "claimed"
 STATUS_RETURNED = "returned"
 
 # Item types
-VALID_ITEM_TYPES = config.items #fetching from the config file
+VALID_ITEM_TYPES = items #fetching from the config file  # TO BE CHANGED TO THE GET_ITEM TYPES FROM DATABASE!!!!!!!!!!!!!
 
 reports = []
 

@@ -3,9 +3,9 @@ import customtkinter as ctk
 from datetime import datetime
 import calendar
 
-import config
+from gui.config import *
 
-cols = config.GUIcolours
+cols = GUIcolours
 
 class CTkDatePicker(ctk.CTkFrame):
     def __init__(self, master=None, **kwargs):

@@ -8,11 +8,36 @@ load_dotenv()
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
+#checks if the variables are there
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise ValueError("Supabase credentials are missing!")
+
+
 
 # Connect to Supabase
 supabase = create_client(
     SUPABASE_URL,
     SUPABASE_KEY
 )
+
+
+def get_item_types():
+    response = (
+        supabase.table("item_types")
+        .select("id, name")
+        .order("name")
+        .execute()  )
+
+    return {
+        item["name"]: item["id"]
+        for item in response.data}
+
+def get_locations():
+    response = (
+        supabase.table("locations")
+        .select("id, name")
+        .order("name")
+        .execute()  )
+    return {
+        location["name"]: location["id"]
+        for location in response.data}

@@ -1,10 +1,10 @@
 from CTkMenuBar import *
 import customtkinter as ctk
-from assets.calendar.ctk_date_picker import CTkDatePicker
+from .assets.calendar.ctk_date_picker import CTkDatePicker
 from pathlib import Path 
-import lost_and_found_logic as logic
-import config
-
+from . import lost_and_found_logic as logic
+from .config import GUIcolours, tabOptions 
+from database.database import get_item_types, get_locations
 
 #----dealing with the fonts---------------------------
 FONT_PATH = Path(__file__).parent / "assets" / "fonts" / "Avenir-Next-Demi.otf"
@@ -13,13 +13,13 @@ assert FONT_PATH.exists(), f"Font not found: {FONT_PATH}"
 
 #------Variables-----------------------------------------------
 
-GUIcolours =   config.GUIcolours
-locations = config.locations
-items =     config.items
-tabOptions = config.tabOptions
+GUIcolours =   GUIcolours
+locations = get_locations()
+items =     get_item_types()
+tabOptions = tabOptions
 
-location = "N/A"
-item = "N/A"
+default_location = 'Other'
+default_item = 'Other'
 date = "N/A"
 
 fontSize = [ 10, 15, 20]
@@ -48,12 +48,12 @@ class App(ctk.CTk):
         self.location_title = ctk.CTkLabel(self.main_frame, text="  Location : ", font=("Avenir Next W1G", fontSize[1]),text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.location_title.grid(row=1, column=0, padx=20, pady=20)
 
-        self.optionmenu_var = ctk.StringVar(value = locations[0])#                     <-- default location is N/A
-        self.location_optmenu = ctk.CTkOptionMenu(self.main_frame, values= locations,
+        self.loc_optionmenu_var = ctk.StringVar(value = default_location)#                     <-- default location is N/A
+        self.location_optmenu = ctk.CTkOptionMenu(self.main_frame, values= list(locations.keys()),
                                                     font=("Avenir Next W1G", fontSize[1]),
                                                     command= self.locationOM_callback,
-                                                    variable=self.optionmenu_var,
-                                                    fg_color=GUIcolours[1])
+                                                    variable=self.loc_optionmenu_var,
+                                                    fg_color = GUIcolours[1])
         self.location_optmenu.grid(row=1, column=1, padx=20, pady=20)
 
         self.item_title = ctk.CTkLabel(self.main_frame, 
@@ -64,8 +64,8 @@ class App(ctk.CTk):
                                        height = 20)
         self.item_title.grid(row=2, column=0, padx=20, pady=20)
 
-        self.itemmenu_var = ctk.StringVar(value = items[0])#                     <-- default location is N/A
-        self.item_optmenu = ctk.CTkOptionMenu(self.main_frame, values= items,
+        self.itemmenu_var = ctk.StringVar(value = default_item)#                     <-- default location is N/A
+        self.item_optmenu = ctk.CTkOptionMenu(self.main_frame, values= list(items.keys()),
                                                         command= self.itemOM_callback,
                                                         variable=self.itemmenu_var,
                                                         font=("Avenir Next W1G", fontSize[1]),
@@ -140,16 +140,14 @@ class App(ctk.CTk):
 
     def submit_button_callbck(self):
         date = self.calender.get_date()
-        print(f"submit button clicked ( date : {date}, location : {location}, Item : {item} )")
+        print(f"submit button clicked ( date : {date}, location : {self.loc_optionmenu_var}, Item : {self.itemmenu_var} )")
         #logic.submitFoundReport(location, item, found_date, description_entry.get(), email, student_id)
 
     def locationOM_callback(self, choice):
         print("location clicked:", choice)
-        location = choice
 
     def itemOM_callback(self, choice):
         print("Item:", choice)
-        item = choice
 
       
 
