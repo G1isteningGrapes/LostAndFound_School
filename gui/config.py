@@ -3,11 +3,13 @@
 GUIcolours = [  "#FDF0D5",  "#669BBC",   "#003049",   "#780000"] 
 #         light yellow,  light blue,   dark blue    dark red
 
-locations = ["Other", "Athletics Complex", "BAC","Carnegie Hall", "Cafeteria", "KC Irving Center", "Huggins Science Hall","Patterson Hall", "U Hall", "Outside"] 
+locations = ["Other", "Athletics Complex", "BAC","Carnegie Hall", "Cafeteria", "KC Irving Center", "Library","Huggins Science Hall","Patterson Hall", "U Hall", "Outside"] 
 
-items = ["Other", "Bag" ,"Clothing item", "Water bottle", "Electronic",  "I.D.", "Card", "Keys"]
+items = ["Other", "Bag" ,"Card", "Clothing item", "Electronic", "I.D.", "Keys", "Water bottle"]
 
 colours = ["Black","White", "Grey", "Silver", "Gold", "Brown", "Red", "Orange", "Yellow", "Green", 
             "Blue", "Purple", "Pink", "Multi-coloured" ,"Other", "Unknown / Not sure"]  # WILL ONLY IMPLIMENT IF WE'VE GOT ENOUGH TIME
 
-tabOptions = [ "Submit Report", "Browse reports"]
+tabOptions = [ "Submit Report", "Browse reports","Sign up/ Log in"]
+
+fontSize = [ 10, 15, 20]
