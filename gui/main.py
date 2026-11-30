@@ -68,25 +68,55 @@ class App(ctk.CTk):
         self.menu_bar.add_cascade(tabOptions[1])
         self.menu_bar.add_cascade(tabOptions[2], postcommand = self.open_account_window)
 
+        self.main_container = ctk.CTkFrame(self, fg_color = "transparent")
+        self.main_container.pack(fill="both", expand=True)
 
-        self.lost_frame = ctk.CTkFrame(self, fg_color="transparent", border_width=10, border_color=GUIcolours[1])
-        self.lost_frame.pack(side = "left", padx=20, pady = 20)
+        self.account_window = None
+        self.current_page = None # prevents double windows of the account window from happening
+        self.changeFrame(SubmitReportFrame)
 
-        self.top_title = ctk.CTkLabel(self.lost_frame, text="  Lost Report ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+       
+
+    def open_account_window(self):
+        if self.account_window is None or not self.account_window.winfo_exists():
+            self.account_window = AccountWindow(self)  # create window if its None or destroyed
+        else:
+            self.account_window.focus()
+
+    def changeFrame(self, frame, row = 0, col = 0):
+        if self.current_page is not None:
+            self.current_page.destroy()
+
+        self.current_page = frame(self.main_container, self)
+        self.current_page.grid(row=row, column=col, sticky="nsew")
+
+        self.main_container.grid_rowconfigure(row, weight=1)
+        self.main_container.grid_columnconfigure(col, weight=1)
+
+
+
+
+class SubmitReportFrame(ctk.CTkFrame):
+    def __init__(self, parent, app):
+        super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+
+        self.app = app#used for calling functions that live in the App class
+
+        self.top_title = ctk.CTkLabel(self, text="  Lost Report ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
 
-        self.location_title = ctk.CTkLabel(self.lost_frame, text="  Location : ", font=("Avenir Next W1G", fontSize[1]),text_color=GUIcolours[1], bg_color="transparent", height = 20)
+        self.location_title = ctk.CTkLabel(self, text="  Location : ", font=("Avenir Next W1G", fontSize[1]),text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.location_title.grid(row=1, column=0, padx=20, pady=20)
 
         self.loc_optionmenu_var = ctk.StringVar(value = default_location)#                     <-- default location is N/A
-        self.location_optmenu = ctk.CTkOptionMenu(self.lost_frame, values= list(locations.keys()),
+        self.location_optmenu = ctk.CTkOptionMenu(self, values= list(locations.keys()),
                                                     font=("Avenir Next W1G", fontSize[1]),
                                                     command= self.locationOM_callback,
                                                     variable=self.loc_optionmenu_var,
                                                     fg_color = GUIcolours[1])
         self.location_optmenu.grid(row=1, column=1, padx=20, pady=20)
 
-        self.item_title = ctk.CTkLabel(self.lost_frame, 
+        self.item_title = ctk.CTkLabel(self, 
                                        text="  Item : ", 
                                        font=("Avenir Next W1G", fontSize[1]),
                                        text_color=GUIcolours[1], 
@@ -95,14 +125,14 @@ class App(ctk.CTk):
         self.item_title.grid(row=2, column=0, padx=20, pady=20)
 
         self.itemmenu_var = ctk.StringVar(value = default_item)#                     <-- default location is N/A
-        self.item_optmenu = ctk.CTkOptionMenu(self.lost_frame, values= list(items.keys()),
+        self.item_optmenu = ctk.CTkOptionMenu(self, values= list(items.keys()),
                                                         command= self.itemOM_callback,
                                                         variable=self.itemmenu_var,
                                                         font=("Avenir Next W1G", fontSize[1]),
                                                         fg_color=GUIcolours[1])
         self.item_optmenu.grid(row=2, column=1, padx=20, pady=20)
 
-        self.date_title = ctk.CTkLabel(self.lost_frame, 
+        self.date_title = ctk.CTkLabel(self, 
                                        text="  Date : ", 
                                        font=("Avenir Next W1G", fontSize[1]),
                                        text_color=GUIcolours[1], 
@@ -110,11 +140,11 @@ class App(ctk.CTk):
                                        height = 20)
         self.date_title.grid(row=3, column=0, padx=20, pady=20)
 
-        self.calender = CTkDatePicker(self.lost_frame, fg_color=GUIcolours[1])
+        self.calender = CTkDatePicker(self, fg_color=GUIcolours[1])
         self.calender.set_allow_manual_input(False)
         self.calender.grid(row=3, column=1, padx=20, pady=20)
 
-        self.description_title = ctk.CTkLabel(self.lost_frame, 
+        self.description_title = ctk.CTkLabel(self, 
                                        text="  Description (Optional) : ", 
                                        font=("Avenir Next W1G", fontSize[1]),
                                        text_color=GUIcolours[1], 
@@ -122,7 +152,7 @@ class App(ctk.CTk):
                                        height = 20)
         self.description_title.grid(row=4, column=0, padx=20, pady=20)
 
-        self.description_entry = ctk.CTkEntry(self.lost_frame, 
+        self.description_entry = ctk.CTkEntry(self, 
                                        placeholder_text = "MAX 50 char", 
                                        font=("Avenir Next W1G", fontSize[1]),
                                        text_color=GUIcolours[1], 
@@ -134,7 +164,7 @@ class App(ctk.CTk):
 
 
 
-        self.submit_button = ctk.CTkButton(self.lost_frame, text="Submit",
+        self.submit_button = ctk.CTkButton(self, text="Submit",
                                                     font=("Avenir Next W1G", fontSize[1]),
                                                     fg_color=GUIcolours[1],
                                                     command = self.submit_button_callbck)
@@ -142,29 +172,21 @@ class App(ctk.CTk):
         self.submit_button.grid(row=6, column=0, padx=20, pady=10, columnspan = 2)
     
 
-        self.error_message = ctk.CTkLabel(self.lost_frame, text=" ERROR",
+        self.error_message = ctk.CTkLabel(self, text=" ERROR",
                                           font=("Avenir Next W1G", fontSize[1] ),
                                           text_color=GUIcolours[1], 
                                           bg_color="transparent",
                                           height = 20)
         self.error_message.grid(row=7, column=0, padx=20, pady=10, columnspan = 2)
 
-
-        self.account_window = None # prevents double windows of the account window from happening
-
-    def open_account_window(self):
-        if self.account_window is None or not self.account_window.winfo_exists():
-            self.account_window = AccountWindow(self)  # create window if its None or destroyed
-        else:
-            self.account_window.focus()
-
-
-
     def submit_button_callbck(self):
-        self.open_account_window() #opens account window
+        
         date = self.calender.get_date()
-        print(f"submit button clicked ( date : {date}, location : {self.loc_optionmenu_var}, Item : {self.itemmenu_var} )")
+        location = self.loc_optionmenu_var.get()
+        item = self.itemmenu_var.get()
+        print(f"submit button clicked ( date : {date}, location : {location}, Item : {item} )")
         #logic.submitFoundReport(location, item, found_date, description_entry.get(), email, student_id)
+        self.app.open_account_window() #opens account window
 
     def locationOM_callback(self, choice):
         print("location clicked:", choice)
