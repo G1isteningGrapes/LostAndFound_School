@@ -1,11 +1,13 @@
-from database import supabase
-
+from .database import supabase
 
 def register_user(email, password):
     try:
         response = supabase.auth.sign_up({
             "email": email,
-            "password": password
+            "password": password,
+            "options": {
+                "data": {
+                    "student_id": student_id}}
         })
 
         return response
@@ -15,7 +17,7 @@ def register_user(email, password):
         return None
 
 
-def login_user(email, password):
+def login_user(email, password, student_id):
     try:
         response = supabase.auth.sign_in_with_password({
             "email": email,

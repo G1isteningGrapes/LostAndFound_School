@@ -5,6 +5,7 @@ from pathlib import Path
 from . import lost_and_found_logic as logic
 from .config import GUIcolours, tabOptions, fontSize
 from database.database import get_item_types, get_locations
+from database.authentication import register_user
 from .components import create_entry
 
 #----dealing with the fonts---------------------------
@@ -71,7 +72,21 @@ class SignUpFrame(ctk.CTkFrame):
         self.password_retry_entry = create_entry(
             self, "Confirm Password : ", "Confirm Password", 4, show = "*")
 
-        #create account button
+        self.submit_button = ctk.CTkButton(self, text=" Create Account ",
+                                                    font=("Avenir Next W1G", fontSize[1]),
+                                                    fg_color=GUIcolours[1],
+                                                    command = self.create_account)
+
+        self.submit_button.grid(row=6, column=0, padx=20, pady=10, columnspan = 2)
+        # Register user
+    def create_account(self):
+        response = False #register_user(email, password, student_id) #only uncomment when there are safeguards and password checking (at least 8 long and they repeated the right password and the email contains @)
+
+        if response:
+            print("Account created!")
+        else:
+            print("Could not create account.")
+       
 
 class LogInFrame(ctk.CTkFrame):
     def __init__(self, parent, app):
@@ -103,20 +118,25 @@ class App(ctk.CTk):
 
     def __init__(self):
         super().__init__()
+
+        self.account_window = None
+        self.current_page = None # prevents double windows of the account window from happening
+
         self.geometry("500x600")
         self.title("Lost and Found")
         self.configure(fg_color=GUIcolours[0])
 
         self.menu_bar = CTkMenuBar(master=self,bg_color = GUIcolours[1],height = 30)
-        self.menu_bar.add_cascade(tabOptions[0])
-        self.menu_bar.add_cascade(tabOptions[1])
-        self.menu_bar.add_cascade(tabOptions[2], postcommand = self.open_account_window)
 
         self.main_container = ctk.CTkFrame(self, fg_color = "transparent")
         self.main_container.pack(fill="both", expand=True)
 
-        self.account_window = None
-        self.current_page = None # prevents double windows of the account window from happening
+        self.menu_bar.add_cascade(tabOptions[0], postcommand = self.changeToSubmitFrame)
+        self.menu_bar.add_cascade(tabOptions[1], postcommand = self.changeToBrowseFrame)
+        self.menu_bar.add_cascade(tabOptions[2], postcommand = self.open_account_window)
+
+
+        
         self.changeFrame(SubmitReportFrame, "Lost")
 
        
@@ -127,19 +147,34 @@ class App(ctk.CTk):
         else:
             self.account_window.focus()
 
-    def changeFrame(self, frame, arg, row = 0, col = 0):
+    def changeToBrowseFrame(self):
+        self.changeFrame(BrowseReportFrame)
+        print("changing to browsin")
+
+    def changeToSubmitFrame(self):
+        self.changeFrame(SubmitReportFrame, "Lost")
+        print("changing to submiting report")
+
+    def changeFrame(self, frame, arg = None, row = 0, col = 0):
         if self.current_page is not None:
             self.current_page.destroy()
 
-        self.current_page = frame(self.main_container, self, arg)
+        if arg is None:
+            self.current_page = frame(self.main_container, self)
+        else:
+            self.current_page = frame(self.main_container, self, arg)
         self.current_page.grid(row=row, column=col, sticky="nsew")
 
         self.main_container.grid_rowconfigure(row, weight=1)
         self.main_container.grid_columnconfigure(col, weight=1)
 
+
+
 class BrowseReportFrame(ctk.CTkFrame):
-    def __init__(self, parent, app, report_type):
+    def __init__(self, parent, app):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+
+        self.app = app
 
         self.top_title = ctk.CTkLabel(self, text = "  Browse Reports ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
