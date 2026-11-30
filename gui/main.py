@@ -3,7 +3,7 @@ import customtkinter as ctk
 from .assets.calendar.ctk_date_picker import CTkDatePicker
 from pathlib import Path 
 from . import lost_and_found_logic as logic
-from .config import GUIcolours, tabOptions 
+from .config import GUIcolours, tabOptions, fontSize
 from database.database import get_item_types, get_locations
 from .components import create_entry
 
@@ -23,13 +23,12 @@ default_location = 'Other'
 default_item = 'Other'
 date = "N/A"
 
-fontSize = [ 10, 15, 20]
 #--------------------------------------------------------------
 class AccountWindow(ctk.CTkToplevel):
-    def __init__(self, master):
-        super().__init__(master)
+    def __init__(self, parent):
+        super().__init__(parent)
         self.geometry("400x500")
-        self.title("LogIn / Sign up")
+        self.title("Log In / Sign up")
         self.configure(fg_color=GUIcolours[0])
 
         self.transient(master)  # Keeps it associated with the main window
