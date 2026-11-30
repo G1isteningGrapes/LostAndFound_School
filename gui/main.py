@@ -31,27 +31,72 @@ class AccountWindow(ctk.CTkToplevel):
         self.title("Log In / Sign up")
         self.configure(fg_color=GUIcolours[0])
 
-        self.transient(master)  # Keeps it associated with the main window
+        self.transient(parent)  # Keeps it associated with the main window
 
-        self.create_frame = ctk.CTkFrame(self, fg_color="transparent", border_width=10, border_color=GUIcolours[1])
-        self.create_frame.pack(side = "left", padx=20, pady = 20)
+        self.main_frame = ctk.CTkFrame(self, fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+        self.main_frame.pack(side = "left", padx=20, pady = 20)
 
-        self.top_title = ctk.CTkLabel(self.create_frame, text="  Create Account ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+        self.current_account_page = None # prevents double windows of the account window from happening
+        self.open_sign_up_frame()
+
+
+    def changeFrame(self, frame, row = 0, col = 0):
+        if self.current_account_page is not None:
+            self.current_account_page.destroy()
+
+        self.main_frame = frame(self.main_frame, self)
+        self.main_frame.grid(row=row, column=col, sticky="nsew")
+
+        self.main_frame.grid_rowconfigure(row, weight=1)
+        self.main_frame.grid_columnconfigure(col, weight=1)
+
+    def open_sign_up_frame(self):
+        self.changeFrame(SignUpFrame)
+
+class SignUpFrame(ctk.CTkFrame):
+    def __init__(self, parent, app):
+        super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+        self.top_title = ctk.CTkLabel(self, text="  Create Account ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
 
         self.email_entry = create_entry(
-            self.create_frame, "School email : ", "example@acadiau.ca", 1)
+            self, "School email : ", "example@acadiau.ca", 1)
 
         self.schoolID_entry = create_entry(
-            self.create_frame, "School ID : ", "0123456a", 2)
+            self, "School ID : ", "0123456a", 2)
 
         self.password_entry = create_entry(
-            self.create_frame, "Password : ", "Password", 3,show = "*")
+            self, "Password : ", "Password", 3,show = "*")
 
         self.password_retry_entry = create_entry(
-            self.create_frame, "Confirm Password : ", "Confirm Password", 4, show = "*")
+            self, "Confirm Password : ", "Confirm Password", 4, show = "*")
 
-    #def open_sign_up_frame(self):
+        #create account button
+
+class LogInFrame(ctk.CTkFrame):
+    def __init__(self, parent, app):
+        super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+        self.top_title = ctk.CTkLabel(self, text="  Log into Account ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+        self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
+
+        self.email_entry = create_entry(
+            self, "School email : ", "example@acadiau.ca", 1)
+
+        self.schoolID_entry = create_entry(
+            self, "Password : ", "Enter Password", 2)
+
+        #log in button
+
+class SignedInFrame(ctk.CTkFrame):
+    def __init__(self, parent, app):
+        super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+
+        self.email = "** to be replaced **"
+
+        self.top_title = ctk.CTkLabel(self, text = f"  You are currently signed in as {self.email} ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+        self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
+
+        #sign out button
 
 
 class App(ctk.CTk):
@@ -72,7 +117,7 @@ class App(ctk.CTk):
 
         self.account_window = None
         self.current_page = None # prevents double windows of the account window from happening
-        self.changeFrame(SubmitReportFrame)
+        self.changeFrame(SubmitReportFrame, "Lost")
 
        
 
@@ -82,26 +127,37 @@ class App(ctk.CTk):
         else:
             self.account_window.focus()
 
-    def changeFrame(self, frame, row = 0, col = 0):
+    def changeFrame(self, frame, arg, row = 0, col = 0):
         if self.current_page is not None:
             self.current_page.destroy()
 
-        self.current_page = frame(self.main_container, self)
+        self.current_page = frame(self.main_container, self, arg)
         self.current_page.grid(row=row, column=col, sticky="nsew")
 
         self.main_container.grid_rowconfigure(row, weight=1)
         self.main_container.grid_columnconfigure(col, weight=1)
 
+class BrowseReportFrame(ctk.CTkFrame):
+    def __init__(self, parent, app, report_type):
+        super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+
+        self.top_title = ctk.CTkLabel(self, text = "  Browse Reports ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+        self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
+
+        # add search bar
+        # populates with more frames of the existing reports in the database, I need to add a EntryReportFrame that just lists the refrence code, location, item type, date lost, date reported
+        # i'll sort them by pages storing a few per page
+
 
 
 
 class SubmitReportFrame(ctk.CTkFrame):
-    def __init__(self, parent, app):
+    def __init__(self, parent, app, report_type):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
 
         self.app = app#used for calling functions that live in the App class
 
-        self.top_title = ctk.CTkLabel(self, text="  Lost Report ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+        self.top_title = ctk.CTkLabel(self, text = f"  {report_type} Report ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
 
         self.location_title = ctk.CTkLabel(self, text="  Location : ", font=("Avenir Next W1G", fontSize[1]),text_color=GUIcolours[1], bg_color="transparent", height = 20)
