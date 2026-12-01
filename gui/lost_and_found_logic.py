@@ -6,6 +6,7 @@ from datetime import datetime
 
 MAX_REPORTS = 100
 DATE_FORMAT = "%m/%d/%Y"  
+
 MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 50
 MIN_STUDENT_ID_LENGTH = 1
@@ -70,7 +71,7 @@ def signUpChecks(student_id, email, password, confirm_password):
     return False
 
 
-def isValidReport(location, item_type, date_text, description, email, student_id):
+def isValidReport(location, item_type, date_text, description):
     if location == "":
         print("Error: location is empty.")
         return False
@@ -84,12 +85,6 @@ def isValidReport(location, item_type, date_text, description, email, student_id
         return False
     if description == "":
         print("Error: description is empty.")
-        return False
-    if email == "":
-        print("Error: email is empty.")
-        return False
-    if student_id == "":
-        print("Error: student ID is empty.")
         return False
     return True
 

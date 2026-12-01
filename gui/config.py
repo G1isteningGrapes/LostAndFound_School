@@ -1,7 +1,7 @@
 # This file will store the reused variables across all the python files in this project, Idealy we don't want to change them outside of this file
 
-GUIcolours = [  "#FDF0D5",  "#669BBC",   "#003049",   "#780000"] 
-#         light yellow,  light blue,   dark blue    dark red
+GUIcolours = [  "#FDF0D5",  "#669BBC",   "#003049",   "#780000", "#C3C3C3"] 
+#         light yellow,  light blue,   dark blue    dark red.             grey
 
 locations = ["Other", "Athletics Complex", "BAC","Carnegie Hall", "Cafeteria", "KC Irving Center", "Library","Huggins Science Hall","Patterson Hall", "U Hall", "Outside"] 
 

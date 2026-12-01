@@ -6,7 +6,7 @@ from . import lost_and_found_logic as logic
 from .config import GUIcolours, tabOptions, fontSize
 from database.database import get_item_types, get_locations
 from database.authentication import register_user, login_user
-from .components import create_entry
+from .components import create_entry, create_button
 
 #----dealing with the fonts---------------------------
 FONT_PATH = Path(__file__).parent / "assets" / "fonts" / "Avenir-Next-Demi.otf"
@@ -28,7 +28,7 @@ date = "N/A"
 class AccountWindow(ctk.CTkToplevel):
     def __init__(self, parent):
         super().__init__(parent)
-        self.geometry("400x500")
+        self.geometry("450x400")
         self.title("Log In / Sign up")
         self.configure(fg_color=GUIcolours[0])
         self.parent = parent
@@ -46,19 +46,23 @@ class AccountWindow(ctk.CTkToplevel):
         if self.current_account_page is not None:
             self.current_account_page.destroy()
 
-        self.main_frame = frame(self.main_frame, self, self.parent)
-        self.main_frame.grid(row=row, column=col, sticky="nsew")
+        self.current_account_page = frame(self.main_frame, self, self.parent)
+        self.current_account_page.grid(row=row, column=col, sticky="nsew")
 
         self.main_frame.grid_rowconfigure(row, weight=1)
         self.main_frame.grid_columnconfigure(col, weight=1)
 
     def open_sign_up_frame(self):
+        print("calling sign up frame")
         self.changeFrame(SignUpFrame)
+    def open_log_in_frame(self):
+        self.changeFrame(LogInFrame) 
 
 class SignUpFrame(ctk.CTkFrame):
     def __init__(self, parent, window, app):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
         self.app = app
+        self.window = window
 
         self.top_title = ctk.CTkLabel(self, text="  Create Account ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
@@ -75,13 +79,13 @@ class SignUpFrame(ctk.CTkFrame):
         self.password_retry_entry = create_entry(
             self, "Confirm Password : ", "Confirm Password", 4, show = "*")
 
-        self.submit_button = ctk.CTkButton(self, text=" Create Account ",
-                                                    font=("Avenir Next W1G", fontSize[1]),
-                                                    fg_color=GUIcolours[1],
-                                                    command = self.create_account)
+        self.submit_button = create_button(self, "Create Account", self.create_account, 6, columnspan = 2)
 
-        self.submit_button.grid(row=6, column=0, padx=20, pady=10, columnspan = 2)
-        # Register user
+        self.promt_to_login_lable = ctk.CTkLabel(self, text = f"  Already have an account ? ",font=("Avenir Next W1G", fontSize[1]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+        self.promt_to_login_lable.grid(row=7, column=0, padx=20, pady=20)
+
+        self.login_page_button = create_button(self, "Log In", self.rederect_to_login, 7, column =1, colour = 4)
+        
     def create_account(self):
         if self.app.current_user is not None:
             print("Already logged in, please sign out before creating an account")
@@ -101,6 +105,10 @@ class SignUpFrame(ctk.CTkFrame):
         else:
             print("Incorrect info")
 
+    def rederect_to_login(self):
+        print("switching to login frame")
+        self.window.open_log_in_frame()
+
 
        
 
@@ -109,6 +117,7 @@ class LogInFrame(ctk.CTkFrame):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
 
         self.app = app
+        self.window = window
 
         self.top_title = ctk.CTkLabel(self, text="  Log into Account ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
@@ -118,10 +127,20 @@ class LogInFrame(ctk.CTkFrame):
 
         self.schoolID_entry = create_entry(
             self, "Password : ", "Enter Password", 2)
+        
+        self.login_button = create_button(self, "Log In", self.login_user, 3, columnspan = 2)
+
+        self.promt_to_signup_lable = ctk.CTkLabel(self, text = f"  Don't have an account ? ",font=("Avenir Next W1G", fontSize[1]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+        self.promt_to_signup_lable.grid(row=7, column=0, padx=20, pady=20)
+
+        self.signup_page_button = create_button(self, "Sign Up", self.rederect_to_signup, 7, column =1, colour = 4)
 
         #log in button
     def login_user(self):
-        check = logic.loginChecks(self.email_entry.get(), self.password_entry.get())
+        email = self.email_entry.get()
+        password = self.password_entry.get()
+
+        check = logic.loginChecks(email, password)
         if check:
             user = login_user(email, password)
 
@@ -134,6 +153,10 @@ class LogInFrame(ctk.CTkFrame):
                 print("Login failed, don't have an account? Create one")
         else:
             print("Invalid email / password")
+    def rederect_to_signup(self):
+        print("switching to sign up frame")
+        self.window.open_sign_up_frame()
+
 
 class SignedInFrame(ctk.CTkFrame):
     def __init__(self, parent, window, app):
@@ -259,17 +282,6 @@ class SubmitReportFrame(ctk.CTkFrame):
                                                         fg_color=GUIcolours[1])
         self.item_optmenu.grid(row=2, column=1, padx=20, pady=20)
 
-        self.date_title = ctk.CTkLabel(self, 
-                                       text="  Date : ", 
-                                       font=("Avenir Next W1G", fontSize[1]),
-                                       text_color=GUIcolours[1], 
-                                       bg_color="transparent", 
-                                       height = 20)
-        self.date_title.grid(row=3, column=0, padx=20, pady=20)
-
-        self.calender = CTkDatePicker(self, fg_color=GUIcolours[1])
-        self.calender.set_allow_manual_input(False)
-        self.calender.grid(row=3, column=1, padx=20, pady=20)
 
         self.description_title = ctk.CTkLabel(self, 
                                        text="  Description (Optional) : ", 
@@ -277,7 +289,7 @@ class SubmitReportFrame(ctk.CTkFrame):
                                        text_color=GUIcolours[1], 
                                        bg_color="transparent", 
                                        height = 20)
-        self.description_title.grid(row=4, column=0, padx=20, pady=20)
+        self.description_title.grid(row=3, column=0, padx=20, pady=20)
 
         self.description_entry = ctk.CTkEntry(self, 
                                        placeholder_text = "MAX 50 char", 
@@ -287,7 +299,20 @@ class SubmitReportFrame(ctk.CTkFrame):
                                        border_color = GUIcolours[1],
                                        width = 200,
                                        height = fontSize[1])
-        self.description_entry.grid(row=4, column=1, padx=20, pady=20)
+        self.description_entry.grid(row=3, column=1, padx=20, pady=20)
+
+        
+        self.date_title = ctk.CTkLabel(self, 
+                                       text="  Date : ", 
+                                       font=("Avenir Next W1G", fontSize[1]),
+                                       text_color=GUIcolours[1], 
+                                       bg_color="transparent", 
+                                       height = 20)
+        self.date_title.grid(row=4, column=0, padx=20, pady=20)
+
+        self.calender = CTkDatePicker(self, fg_color=GUIcolours[1])
+        self.calender.set_allow_manual_input(True)
+        self.calender.grid(row=4, column=1, padx=20, pady=20)
 
 
 
@@ -311,19 +336,35 @@ class SubmitReportFrame(ctk.CTkFrame):
         date = self.calender.get_date()
         location = self.loc_optionmenu_var.get()
         item = self.itemmenu_var.get()
-        print(f"submit button clicked ( date : {date}, location : {location}, Item : {item} )")
+        description = self.description_entry.get()
+        print(f"submit button clicked ( date : {date}, location : {location}, Item : {item} ), Description : {description}")
         #logic.submitFoundReport(location, item, found_date, description_entry.get(), email, student_id)
 
-        if self.app.current_user is None:
-            self.app.open_account_window() #prompts user to login in order to submit a report
+        if self.valid_report():
+            if self.app.current_user is None:
+                self.app.open_account_window() #prompts user to login in order to submit a report
+            else:
+                print("User is logged in!")
         else:
-            print("User is logged in!")
+            print("invalid report")
+            
 
     def locationOM_callback(self, choice):
         print("location clicked:", choice)
 
     def itemOM_callback(self, choice):
         print("Item:", choice)
+    def error_message_callback(self):
+        print("")
+    def valid_report(self):
+        location = self.loc_optionmenu_var.get()
+        item_type = self.itemmenu_var.get()
+        date = self.calender.get_date()
+        description =  self.description_entry.get()
+
+        return logic.isValidReport(location, item_type, date, description)
+
+
 
       
 
