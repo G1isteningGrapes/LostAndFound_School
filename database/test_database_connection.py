@@ -2,8 +2,8 @@ from database import supabase
 from authentication import login_user
 
 # Enter your test account details
-email = "test@gmail.com"   # using my extra email this will return could not authenticate until you change it to my alt email
-password = "9X~Ux51M@kDU"  # this is the generated password
+email = "test1@acadiau.ca"   # using my extra email this will return could not authenticate until you change it to my alt email
+password = "12345678# "9X~Ux51M@kDU"  # this is the generated password
 
 # Log in first
 user = login_user(email, password)
@@ -11,7 +11,7 @@ user = login_user(email, password)
 if user:
     try:
         response = (
-            supabase.table("lost_items")
+            supabase.table("reported_items")
             .select("id")
             .limit(1)
             .execute()

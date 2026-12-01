@@ -5,7 +5,7 @@ from pathlib import Path
 from . import lost_and_found_logic as logic
 from .config import GUIcolours, tabOptions, fontSize
 from database.database import get_item_types, get_locations
-from database.authentication import register_user
+from database.authentication import register_user, login_user
 from .components import create_entry
 
 #----dealing with the fonts---------------------------
@@ -31,6 +31,7 @@ class AccountWindow(ctk.CTkToplevel):
         self.geometry("400x500")
         self.title("Log In / Sign up")
         self.configure(fg_color=GUIcolours[0])
+        self.parent = parent
 
         self.transient(parent)  # Keeps it associated with the main window
 
@@ -45,7 +46,7 @@ class AccountWindow(ctk.CTkToplevel):
         if self.current_account_page is not None:
             self.current_account_page.destroy()
 
-        self.main_frame = frame(self.main_frame, self)
+        self.main_frame = frame(self.main_frame, self, self.parent)
         self.main_frame.grid(row=row, column=col, sticky="nsew")
 
         self.main_frame.grid_rowconfigure(row, weight=1)
@@ -55,8 +56,10 @@ class AccountWindow(ctk.CTkToplevel):
         self.changeFrame(SignUpFrame)
 
 class SignUpFrame(ctk.CTkFrame):
-    def __init__(self, parent, app):
+    def __init__(self, parent, window, app):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+        self.app = app
+
         self.top_title = ctk.CTkLabel(self, text="  Create Account ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
 
@@ -80,17 +83,33 @@ class SignUpFrame(ctk.CTkFrame):
         self.submit_button.grid(row=6, column=0, padx=20, pady=10, columnspan = 2)
         # Register user
     def create_account(self):
-        response = False #register_user(email, password, student_id) #only uncomment when there are safeguards and password checking (at least 8 long and they repeated the right password and the email contains @)
+        if self.app.current_user is not None:
+            print("Already logged in, please sign out before creating an account")
+            return
 
-        if response:
-            print("Account created!")
+        email = self.email_entry.get()
+        password = self.password_entry.get()
+        student_id = self.schoolID_entry.get()
+
+        check = logic.signUpChecks(student_id, email, password, self.password_entry.get() )
+        if check:
+            response = register_user(email, password, student_id) #only uncomment when there are safeguards and password checking
+            if response:
+                print("Account created!")
+            else:
+                print("Could not create account.")
         else:
-            print("Could not create account.")
+            print("Incorrect info")
+
+
        
 
 class LogInFrame(ctk.CTkFrame):
-    def __init__(self, parent, app):
+    def __init__(self, parent, window, app):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+
+        self.app = app
+
         self.top_title = ctk.CTkLabel(self, text="  Log into Account ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
 
@@ -101,10 +120,26 @@ class LogInFrame(ctk.CTkFrame):
             self, "Password : ", "Enter Password", 2)
 
         #log in button
+    def login_user(self):
+        check = logic.loginChecks(self.email_entry.get(), self.password_entry.get())
+        if check:
+            user = login_user(email, password)
+
+            if user:
+                print("Login successful!")
+
+                self.app.current_user = user 
+                self.destroy()
+            else:
+                print("Login failed, don't have an account? Create one")
+        else:
+            print("Invalid email / password")
 
 class SignedInFrame(ctk.CTkFrame):
-    def __init__(self, parent, app):
+    def __init__(self, parent, window, app):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
+
+        self.app = app
 
         self.email = "** to be replaced **"
 
@@ -118,6 +153,8 @@ class App(ctk.CTk):
 
     def __init__(self):
         super().__init__()
+
+        self.current_user = None # current user
 
         self.account_window = None
         self.current_page = None # prevents double windows of the account window from happening
@@ -276,7 +313,11 @@ class SubmitReportFrame(ctk.CTkFrame):
         item = self.itemmenu_var.get()
         print(f"submit button clicked ( date : {date}, location : {location}, Item : {item} )")
         #logic.submitFoundReport(location, item, found_date, description_entry.get(), email, student_id)
-        self.app.open_account_window() #opens account window
+
+        if self.app.current_user is None:
+            self.app.open_account_window() #prompts user to login in order to submit a report
+        else:
+            print("User is logged in!")
 
     def locationOM_callback(self, choice):
         print("location clicked:", choice)

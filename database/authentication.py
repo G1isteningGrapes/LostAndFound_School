@@ -1,6 +1,6 @@
 from .database import supabase
 
-def register_user(email, password):
+def register_user(email, password, student_id):
     try:
         response = supabase.auth.sign_up({
             "email": email,
