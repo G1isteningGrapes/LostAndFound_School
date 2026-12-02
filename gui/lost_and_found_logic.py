@@ -155,7 +155,7 @@ def process_report(location, item_type, item_date, description, report_type):
 
     if response:
         reference_code = response[0]["reference_code"]
-        return True, f"Report submitted, your refrence code is : {refrence_code}"
+        return True, f"Report submitted, your refrence code is : {reference_code}"
 
 
 

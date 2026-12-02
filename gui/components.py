@@ -36,4 +36,8 @@ def create_button(parent, label_text, command, row, column = 0, columnspan = 1, 
 
     return button
 
+def create_label(parent, label_text, row, column = 0, fontsize = 2, columnspan = 1, show = None, colour = 1):
+    label = ctk.CTkLabel(parent, text = label_text,font=("Avenir Next W1G", fontSize[fontsize]), text_color=colour, bg_color="transparent", height = 20, show = show)
+    label.grid(row= row, column=column, padx=20, pady=20, columnspan = columnspan)
+    return label
 # I want to make create_button and create_label and create_dropdown to make it more modular

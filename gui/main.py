@@ -5,8 +5,8 @@ from pathlib import Path
 from . import lost_and_found_logic as logic
 from .config import GUIcolours, tabOptions, fontSize
 from database.database import get_item_types, get_locations
-from database.authentication import register_user, authenticate_user
-from .components import create_entry, create_button
+#from database.authentication import register_user, authenticate_user
+from .components import create_entry, create_button, create_label
 
 #----dealing with the fonts---------------------------
 FONT_PATH = Path(__file__).parent / "assets" / "fonts" / "Avenir-Next-Demi.otf"
@@ -39,7 +39,7 @@ class AccountWindow(ctk.CTkToplevel):
         self.main_frame.pack(side = "left", padx=20, pady = 20)
 
         self.current_account_page = None # prevents double windows of the account window from happening
-        self.open_sign_up_frame()
+        self.open_first_frame_checks()
 
 
     def changeFrame(self, frame, row = 0, col = 0):
@@ -52,6 +52,12 @@ class AccountWindow(ctk.CTkToplevel):
         self.main_frame.grid_rowconfigure(row, weight=1)
         self.main_frame.grid_columnconfigure(col, weight=1)
 
+    def open_first_frame_checks(self):
+        if self.parent.current_user is None:
+            self.open_sign_up_frame()
+        else:
+            self.open_signed_in_frame()
+
     def open_sign_up_frame(self):
         print("calling sign up frame")
         self.changeFrame(SignUpFrame)
@@ -59,6 +65,7 @@ class AccountWindow(ctk.CTkToplevel):
         self.changeFrame(LogInFrame) 
     def open_signed_in_frame(self):
         self.changeFrame(SignedInFrame) 
+
 
 class SignUpFrame(ctk.CTkFrame):
     def __init__(self, parent, window, app):
@@ -88,7 +95,7 @@ class SignUpFrame(ctk.CTkFrame):
                                           height = 20)
         self.error_message.grid(row=5, column=0, padx=20, pady=10, columnspan = 2)
 
-        self.submit_button = create_button(self, "Create Account", self.create_account, 6, columnspan = 2)
+        self.create_account_button = create_button(self, "Create Account", self.create_account, 6, columnspan = 2)
 
         self.promt_to_login_lable = ctk.CTkLabel(self, text = f"  Already have an account ? ",font=("Avenir Next W1G", fontSize[1]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.promt_to_login_lable.grid(row=7, column=0, padx=20, pady=20)
@@ -105,7 +112,10 @@ class SignUpFrame(ctk.CTkFrame):
         valid, error_message = logic.signUpChecks(student_id, email, password, password_retry )
 
         if valid:
+            self.create_account_button.configure(state ="disabled")
             self.app.current_user = logic.create_account(user, email, password, password_retry, student_id)
+            #self.create_account_button.configure(state ="normal")
+            self.window.open_signed_in_frame()
         else:
             self.error_message_change(error_message)
 
@@ -133,15 +143,16 @@ class LogInFrame(ctk.CTkFrame):
             self, "School email : ", "example@acadiau.ca", 1)
 
         self.password_entry = create_entry(  self, "Password : ", "Enter Password", 2, show = '*')
-        
-        self.login_button = create_button(self, "Log In", self.login_user, 3, columnspan = 2)
 
         self.error_label = ctk.CTkLabel(self, text="",
                                           font=("Avenir Next W1G", fontSize[1] ),
                                           text_color=GUIcolours[3], 
                                           bg_color="transparent",
                                           height = 20)
-        self.error_label.grid(row=4, column=0, padx=20, pady=10, columnspan = 2)
+        self.error_label.grid(row=3, column=0, padx=20, pady=10, columnspan = 2)
+        
+        self.login_button = create_button(self, "Log In", self.login_user, 4, columnspan = 2)
+
 
         self.promt_to_signup_lable = ctk.CTkLabel(self, text = f"  Don't have an account ? ",font=("Avenir Next W1G", fontSize[1]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.promt_to_signup_lable.grid(row=5, column=0, padx=20, pady=20)
@@ -156,12 +167,13 @@ class LogInFrame(ctk.CTkFrame):
         if not valid:
             self.error_message_change(error_message)
             return
-
+        self.login_button.configure(state="disabled")
         self.app.current_user = logic.login_user(self.app.current_user, email, password)
         if self.app.current_user is not None:
             self.window.open_signed_in_frame()
         else: 
-            self.error_message_change("invalid email or password")
+            self.login_button.configure(state="normal")
+            self.error_message_change("incorrect email or password")
             
     def rederect_to_signup(self):
         print("switching to sign up frame")
@@ -180,7 +192,7 @@ class SignedInFrame(ctk.CTkFrame):
 
         self.email = "** to be replaced **"
 
-        self.top_title = ctk.CTkLabel(self, text = f"  You are currently signed in as {self.email} ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+        self.top_title = ctk.CTkLabel(self, text = f"  You are currently signed in as {self.email} ",font=("Avenir Next W1G", fontSize[1]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
 
         #sign out button
@@ -272,6 +284,19 @@ class BrowseReportFrame(ctk.CTkFrame):
         # add search bar
         # populates with more frames of the existing reports in the database, I need to add a EntryReportFrame that just lists the refrence code, location, item type, date lost, date reported
         # i'll sort them by pages storing a few per page
+
+class EntryFrame(ctk.CTkFrame):
+    def __init__(self, parent, app):
+        super().__init__(parent,  fg_color="transparent", border_width=5, border_color=GUIcolours[1])
+
+        self.app = app
+        self.report_type, self.title, self.item_type, self.location, self.description, self.date, self.refrence = logic.fetch_report_details()
+
+        self.title_label = create_label(self, self.bold + " - " + self.report_type , 0, fontsize = 3 )
+        self.item_type_location_label = create_label(self, self.item_type + " • " + self.location, 1 )
+        self.description_date_label = create_label(self, self.description+ ", reported " + self.location, 2 )
+        self.refrence_label = create_label(self, "Refrence: " + self.refrence, 3 )
+
 
 
 
@@ -380,7 +405,7 @@ class SubmitReportFrame(ctk.CTkFrame):
                 print("User is logged in!")
                 success, message = logic.process_report( location, item, date, description, report_type)
                 print(message)
-                self.error_message_change(message, colour = GUIcolours[5])
+                self.error_message_change(message, error = False)
         else:
             self.error_message_change(error_message)
             
@@ -390,8 +415,11 @@ class SubmitReportFrame(ctk.CTkFrame):
 
     def itemOM_callback(self, choice):
         print("Item:", choice)
-    def error_message_change(self, error, colour = GUIcolours[3]):
-        self.error_message.configure(text = f"ERROR : {error}", text_color = colour)
+    def error_message_change(self, error_message, error = True):
+        if error:
+            self.error_message.configure(text = f"ERROR : {error_message}", text_color = GUIcolours[3])
+        else:
+            self.error_message.configure(text = f"{error_message}", text_color = GUIcolours[5])
         self.error_message.update()
 
 
