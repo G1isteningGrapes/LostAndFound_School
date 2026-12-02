@@ -1,18 +1,21 @@
 # Logic: takes the data from the GUI dropdowns, sorts it, and stores it.
 from database.database import get_item_types, get_locations
-from database.authentication import register_user, login_user
+from database.authentication import register_user, authenticate_user
+from database.reports import submit_report
+import uuid
 import json
 from datetime import datetime
 
 MAX_REPORTS = 100
 DATE_FORMAT = "%m/%d/%Y"  
-
 MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 50
 MIN_STUDENT_ID_LENGTH = 1
 MAX_STUDENT_ID_LENGTH = 20
 MIN_EMAIL_LENGTH = 4
 MAX_EMAIL_LENGTH = 50
+
+MAX_DESCRIPTION_LEN = 50
 
 STATUS_REPORTED = "reported"
 STATUS_CLAIMED = "claimed"
@@ -24,97 +27,136 @@ VALID_LOCATION_TYPES = get_locations()
 reports = []
 
 
-def loadReports():
-    try:
-        file = open("data/reports.json", "r")
-        saved = json.load(file)
-        file.close()
-        return saved
-    except FileNotFoundError:
-        return []
-
-
-def saveReports():
-    file = open("reports.json", "w")
-    json.dump(reports, file, indent=2)
-    file.close()
 
 
 def passwordLengthCheck(password):
     if MAX_PASSWORD_LENGTH >= len(password) >= MIN_PASSWORD_LENGTH :
-        return True
-    print("Passwords not between 8 and 50 chars")
-    return False
+        return True, ""
+    return False, f"Passwords must be between {MIN_PASSWORD_LENGTH} and {MAX_PASSWORD_LENGTH} chars"
 
 def passwordMatchCheck(password, confirm_password):
     if password == confirm_password:
-        return True
-    print("Passwords do not match")
-    return False
+        return True, ""
+    return False, "Passwords do not match"
 
 def emailCheck(email):
     if email.count('@') == 1 and MAX_EMAIL_LENGTH >= len(email) >= MIN_EMAIL_LENGTH:
-        return True
-    print("not a valid email")
-    return False
+        return True, ""
+    return False, "not a valid email, must contain '@'"
 
 def studentIdCheck(student_id):
     if MAX_STUDENT_ID_LENGTH >= len(student_id) >= MIN_STUDENT_ID_LENGTH:
-        return True
+        return True, ""
     
-    return False
+    return False, f"student ID must be between {MIN_STUDENT_ID_LENGTH} and {MAX_STUDENT_ID_LENGTH}"
 
 
 def signUpChecks(student_id, email, password, confirm_password):
-    if passwordLengthCheck(password) and passwordMatchCheck(password, confirm_password) and emailCheck(email) and studentIdCheck(student_id):
-        return True
-    return False
+    valid, error = emailCheck(email) 
+    valid2, error2 = studentIdCheck(student_id)
+    valid3, error3 = passwordLengthCheck(password) 
+    valid4, error4 = passwordMatchCheck(password, confirm_password) 
+
+    if valid and valid2 and valid3 and valid4:
+        return True, ""
+    elif not valid:
+        return False, error
+    elif not valid2:
+        return False, error2
+    elif not valid3:
+        return False, error3
+    else:
+        return False, error4
+
+
+def loginChecks(email, password):
+    valid, error = emailCheck(email)
+    valid2, error2 = passwordLengthCheck(password)
+    if valid and valid2:
+        return True, ""
+    elif not valid:
+        return False, error
+    else:
+        return False, error2
 
 
 def isValidReport(location, item_type, date_text, description):
-    if location == "":
-        print("Error: location is empty.")
-        return False
+    if location not in VALID_LOCATION_TYPES:
+        return False, "location is empty"
     if item_type not in VALID_ITEM_TYPES:
-        print("Error: pick an item type from the list.")
-        return False
+        return False, "pick an item type from the list"
     try:
         datetime.strptime(date_text, DATE_FORMAT)
     except ValueError:
-        print("Error: date must look like MM/DD/YYYY.")
-        return False
-    if description == "":
-        print("Error: description is empty.")
-        return False
-    return True
+        return False, "date must look like MM/DD/YYYY"
+    if len(description) > MAX_DESCRIPTION_LEN:
+        return False, "description is to long"
+    return True, "valid report"
 
+def create_account(user, email, password, password_retry, student_id):
+    if user is not None:
+        print("Already logged in, please sign out before creating an account")
+        return user
 
-def getDate(report):
-    # Turn MM/DD/YYYY into a real date so sorting puts the newest first.
-    return datetime.strptime(report["date"], DATE_FORMAT)
+    check = signUpChecks(student_id, email, password, password_retry )
+    if check:
+        response = register_user(email, password, student_id) #only uncomment when there are safeguards and password checking
+        if response:
+            print("Account created!")
+            return response
+        else:
+            print("Could not create account.")
+    else:
+        print("Incorrect info")
+    return None
 
+def login_user(user, email, password):
+    if user is not None:
+        print("Already logged in, please sign out before loging in again")
+        return user
+    check = loginChecks(email, password)
+    if check:
+        user = authenticate_user(email, password)
 
-def submitReport(location, report_type, item_type, lost_date, description, email, student_id):
-    if not isValidReport(location, item_type, lost_date, description, email, student_id):
-        return None
-    if len(reports) >= MAX_REPORTS:
-        print("Error: the database is full (100 reports).")
-        return None
-    new_report = {
-        "report_id": len(reports) + 1,
-        "report_type": report_type,
-        "location": location,
-        "item_type": item_type,
-        "date": lost_date,
+        if user:
+            print("Login successful!")
+
+            return user
+        else:
+            print("Login failed, don't have an account? Create one")
+    else:
+        print("Invalid email / password")
+
+    return None
+
+def generate_reference_code():
+    return uuid.uuid4().hex[:8].upper()
+
+def process_report(location, item_type, item_date, description, report_type):
+
+    if not isValidReport(location, item_type, item_date, description):
+        return False, "Invalid report information."
+
+    report_type = report_type.lower()
+
+    report_data = {
+        "reference_code": generate_reference_code(),
         "description": description,
-        "email": email,
-        "student_id": student_id,
-        "status": STATUS_REPORTED,
+        "location_id": VALID_LOCATION_TYPES[location],
+        "item_type_id": VALID_ITEM_TYPES[item_type],
+        "item_date": datetime.strptime(
+            item_date, DATE_FORMAT
+                                    ).date().isoformat(),
+        "report_type": report_type,
+        "status": STATUS_REPORTED
     }
-    reports.append(new_report)
-    reports.sort(key=getDate, reverse=True)
-    saveReports()
-    return new_report
+    # Submit to Supabase
+    response = submit_report(report_data)
+
+    if response:
+        reference_code = response[0]["reference_code"]
+        return True, f"Report submitted, your refrence code is : {refrence_code}"
+
 
 
 def getReportById(report_id):
@@ -180,16 +222,14 @@ def markReturned(report_id):
     return report
 
 
-reports = loadReports()
+reports = None
 
 
 if __name__ == "__main__":
-    print(submitreport("Acadia Library", "lost", "Keys", "11/14/2026",
-                           "Keychain with a blue tag",
-                           "student@acadiau.ca", "0311732"))
+    print(submitreport("Library", "lost", "Keys", "11/14/2026",
+                           "Keychain with a blue tag",))
     print(submitFoundReport("Acadia Library", "found", "Keys", "11/15/2026",
-                            "Keys found near the front desk",
-                            "finder@acadiau.ca", "0314000"))
+                            "Keys found near the front desk",))
     print(searchReportsByCategory("Keys"))
     print(findMatches(1))
     print(submitClaim(1, "0311732"))

@@ -17,7 +17,7 @@ def register_user(email, password, student_id):
         return None
 
 
-def login_user(email, password, student_id):
+def authenticate_user(email, password):
     try:
         response = supabase.auth.sign_in_with_password({
             "email": email,

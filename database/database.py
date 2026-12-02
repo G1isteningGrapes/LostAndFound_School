@@ -15,10 +15,7 @@ if not SUPABASE_URL or not SUPABASE_KEY:
 
 
 # Connect to Supabase
-supabase = create_client(
-    SUPABASE_URL,
-    SUPABASE_KEY
-)
+supabase = create_client(    SUPABASE_URL,  SUPABASE_KEY  )
 
 
 def get_item_types():
@@ -41,3 +38,18 @@ def get_locations():
     return {
         location["name"]: location["id"]
         for location in response.data}
+        
+def get_report_by_reference(reference_code):
+    try:
+        response = (
+            supabase.table("reported_items")
+            .select("*")
+            .eq("reference_code", reference_code)
+            .execute()
+        )
+
+        return response.data
+
+    except Exception as error:
+        print("Report lookup failed:", error)
+        return None
