@@ -30,3 +30,13 @@ def authenticate_user(email, password):
     except Exception as error:
         print("Login failed:", error)
         return None
+
+def logout_user():
+    try:
+        supabase.auth.sign_out({"scope": "local"})
+        print("Logout successful!")
+        return True
+
+    except Exception as error:
+        print("Logout failed:", error)
+        return False

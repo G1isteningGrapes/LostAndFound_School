@@ -1,6 +1,6 @@
 # Logic: takes the data from the GUI dropdowns, sorts it, and stores it.
 from database.database import get_item_types, get_locations
-from database.authentication import register_user, authenticate_user
+from database.authentication import register_user, authenticate_user, logout_user
 from database.reports import submit_report, get_reports
 import uuid
 import json
@@ -39,7 +39,7 @@ LOCATION_NAMES = {
 
 def load_reports():
     return get_reports()
-    
+
 def fetch_reports_for_browsing():
 
     reports = get_reports()
@@ -111,6 +111,8 @@ def loginChecks(email, password):
     else:
         return False, error2
 
+def logout():
+    return logout_user()
 
 def isValidReport(location, item_type, date_text, description):
     if location not in VALID_LOCATION_TYPES:
@@ -189,81 +191,3 @@ def process_report(location, item_type, item_date, description, report_type):
         reference_code = response[0]["reference_code"]
         return True, f"Report submitted, your refrence code is : {reference_code}"
 
-
-
-def getReportById(report_id):
-    for report in reports:
-        if report["report_id"] == report_id:
-            return report
-    return None
-
-
-def searchReportsByCategory(item_type):
-    result = []
-    for report in reports:
-        if report["item_type"] == item_type:
-            result.append(report)
-    result.sort(key=getDate, reverse=True)
-    return result
-
-
-def findMatches(report_id):
-    report = getReportById(report_id)
-    if report is None:
-        print("Error: no report with that id.")
-        return []
-    if report["report_type"] == "lost":
-        other_type = "found"
-    else:
-        other_type = "lost"
-    result = []
-    for other in reports:
-        if other["report_type"] == other_type and other["item_type"] == report["item_type"] and other["location"] == report["location"]:
-            result.append(other)
-    result.sort(key=getDate, reverse=True)
-    return result
-
-
-def submitClaim(report_id, student_id):
-    report = getReportById(report_id)
-    if report is None:
-        print("Error: no report with that id.")
-        return None
-    if report["report_type"] != "lost":
-        print("Error: only a lost item can be claimed.")
-        return None
-    if report["status"] != STATUS_REPORTED:
-        print("Error: this report is already " + report["status"] + ".")
-        return None
-    report["status"] = STATUS_CLAIMED
-    report["claimed_by"] = student_id
-    saveReports()
-    return report
-
-
-def markReturned(report_id):
-    report = getReportById(report_id)
-    if report is None:
-        print("Error: no report with that id.")
-        return None
-    if report["status"] != STATUS_CLAIMED:
-        print("Error: only a claimed item can be marked returned.")
-        return None
-    report["status"] = STATUS_RETURNED
-    saveReports()
-    return report
-
-
-reports = None
-
-
-if __name__ == "__main__":
-    print(submitreport("Library", "lost", "Keys", "11/14/2026",
-                           "Keychain with a blue tag",))
-    print(submitFoundReport("Acadia Library", "found", "Keys", "11/15/2026",
-                            "Keys found near the front desk",))
-    print(searchReportsByCategory("Keys"))
-    print(findMatches(1))
-    print(submitClaim(1, "0311732"))
-    print(markReturned(1))
-    print(reports)

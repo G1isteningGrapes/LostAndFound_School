@@ -189,11 +189,24 @@ class SignedInFrame(ctk.CTkFrame):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
 
         self.app = app 
-
+        self.log_out_tries = 0
         self.email = "** to be replaced **"
+        self.window = window
 
         self.top_title = ctk.CTkLabel(self, text = f"  You are currently signed in as {self.email} ",font=("Avenir Next W1G", fontSize[1]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
+        self.last_chance_title = ctk.CTkLabel(self, text = "", font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[3], bg_color="transparent", height = 20)
+        self.last_chance_title.grid(row=1, column=0, padx=20, pady=20, columnspan = 2)
+        self.log_out_button = create_button(self, "Log Out", self.log_out_button_callback, 2, colour= 3, text_colour= 0, columnspan = 2)
+
+    def log_out_button_callback(self):
+        if self.log_out_tries > 0:
+            self.app.logout()
+            self.log_out_tries = 0
+            self.window.open_first_frame_checks()
+        else:
+            self.last_chance_title.configure(text = "  Are you sure you want to Log out ? ")
+            self.log_out_tries += 1
 
         #sign out button
 class LogOutFrame(ctk.CTkFrame):
@@ -210,7 +223,7 @@ class LogOutFrame(ctk.CTkFrame):
         self.top_title = ctk.CTkLabel(self, text = f"  Are you sure you want to Log out ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[3], bg_color="transparent", height = 20)
         self.top_title.grid(row=1, column=0, padx=20, pady=20, columnspan = 2)
 
-        self.log_out_button = create_button(self, "Log Out", self.log_out, 2, colour = 3)
+        self.log_out_button = create_button(self, "Log Out", self.app.logout, 2, colour = 3)
 
 class App(ctk.CTk):
 
@@ -234,11 +247,17 @@ class App(ctk.CTk):
         self.menu_bar.add_cascade(tabOptions[0], postcommand = self.changeToSubmitFrame, text_color= GUIcolours[0])
         self.menu_bar.add_cascade(tabOptions[1], postcommand = self.changeToBrowseFrame, text_color= GUIcolours[0])
         self.menu_bar.add_cascade(tabOptions[2], postcommand = self.open_account_window, text_color= GUIcolours[0])
+        self.menu_bar.add_cascade(tabOptions[3], postcommand = self.open_account_window, text_color= GUIcolours[4])
 
         
         self.changeFrame(SubmitReportFrame, "Lost")
 
-       
+    def logout(self):
+        if logic.logout():
+            self.current_user = None
+
+            # Return to the submission page
+            print("User logged out.")    
 
     def open_account_window(self):
         if self.account_window is None or not self.account_window.winfo_exists():

@@ -10,7 +10,7 @@ items = ["Other", "Bag" ,"Card", "Clothing item", "Electronic", "I.D.", "Keys", 
 colours = ["Black","White", "Grey", "Silver", "Gold", "Brown", "Red", "Orange", "Yellow", "Green", 
             "Blue", "Purple", "Pink", "Multi-coloured" ,"Other", "Unknown / Not sure"]  # WILL ONLY IMPLIMENT IF WE'VE GOT ENOUGH TIME
 
-tabOptions = [ "Submit Report", "Browse reports","Sign up/ Log in"]
+tabOptions = [ "Submit Report", "Browse reports","Sign up/ Log in", "Sign out"]
 
 fontSize = [ 10, 15, 20]
 
