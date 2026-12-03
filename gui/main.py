@@ -3,7 +3,7 @@ import customtkinter as ctk
 from .assets.calendar.ctk_date_picker import CTkDatePicker
 from pathlib import Path 
 from . import lost_and_found_logic as logic
-from .config import GUIcolours, tabOptions, fontSize
+from .config import GUIcolours, tabOptions, fontSize, report_types 
 from database.database import get_item_types, get_locations
 #from database.authentication import register_user, authenticate_user
 from .components import create_entry, create_button, create_label
@@ -100,7 +100,7 @@ class SignUpFrame(ctk.CTkFrame):
         self.promt_to_login_lable = ctk.CTkLabel(self, text = f"  Already have an account ? ",font=("Avenir Next W1G", fontSize[1]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.promt_to_login_lable.grid(row=7, column=0, padx=20, pady=20)
 
-        self.login_page_button = create_button(self, "Log In", self.redirect_to_login, 7, column =1, colour = 4)
+        self.login_page_button = create_button(self, "Log In", self.redirect_to_login, 7, column =1, colour = 4,text_colour = 1)
         
     def create_account(self):
         user = self.app.current_user
@@ -157,7 +157,7 @@ class LogInFrame(ctk.CTkFrame):
         self.promt_to_signup_lable = ctk.CTkLabel(self, text = f"  Don't have an account ? ",font=("Avenir Next W1G", fontSize[1]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.promt_to_signup_lable.grid(row=5, column=0, padx=20, pady=20)
 
-        self.signup_page_button = create_button(self, "Sign Up", self.rederect_to_signup, 5, column =1, colour = 4)
+        self.signup_page_button = create_button(self, "Sign Up", self.rederect_to_signup, 5, column =1, colour = 4, text_colour= 1)
 
         
     def login_user(self):
@@ -222,8 +222,8 @@ class App(ctk.CTk):
         self.account_window = None
         self.current_page = None # prevents double windows of the account window from happening
 
-        self.geometry("450x490")
-        self.title("Lost andS Found")
+        self.geometry("600x600")
+        self.title("Lost and Found")
         self.configure(fg_color=GUIcolours[0])
 
         self.menu_bar = CTkMenuBar(master=self,bg_color = GUIcolours[1],height = 30)
@@ -231,10 +231,9 @@ class App(ctk.CTk):
         self.main_container = ctk.CTkFrame(self, fg_color = "transparent")
         self.main_container.pack(fill="both", expand=True)
 
-        self.menu_bar.add_cascade(tabOptions[0], postcommand = self.changeToSubmitFrame)
-        self.menu_bar.add_cascade(tabOptions[1], postcommand = self.changeToBrowseFrame)
-        self.menu_bar.add_cascade(tabOptions[2], postcommand = self.open_account_window)
-
+        self.menu_bar.add_cascade(tabOptions[0], postcommand = self.changeToSubmitFrame, text_color= GUIcolours[0])
+        self.menu_bar.add_cascade(tabOptions[1], postcommand = self.changeToBrowseFrame, text_color= GUIcolours[0])
+        self.menu_bar.add_cascade(tabOptions[2], postcommand = self.open_account_window, text_color= GUIcolours[0])
 
         
         self.changeFrame(SubmitReportFrame, "Lost")
@@ -285,26 +284,34 @@ class BrowseReportFrame(ctk.CTkFrame):
 
 
         # Search bar
-        self.search_entry = ctk.CTkEntry(self,placeholder_text="Search descriptions or reference codes...")
+        self.search_entry = ctk.CTkEntry(self,placeholder_text="Search descriptions or reference codes...",text_color=GUIcolours[1])
 
-        self.search_entry.grid(row=1, column=0, padx=20, pady=10, sticky="ew")
+        self.search_entry.grid(row=1, column=0, padx=20, pady=10, sticky="ew", columnspan=2)
         self.search_entry.bind("<KeyRelease>", self.filter_reports)
 
         # Lost / Found filter
-        self.type_filter = ctk.CTkOptionMenu(self,values=["All", "Lost", "Found"],command=self.filter_reports)
+        self.type_filter = ctk.CTkOptionMenu(self,values=["All", "Lost", "Found"],command=self.filter_reports,fg_color = GUIcolours[7],font=("Avenir Next W1G", fontSize[1]))
         self.type_filter.grid(row=2, column=0, padx=20, pady=5, sticky="ew")
 
         # All reports / My reports filter
-        self.owner_filter = ctk.CTkOptionMenu(self,values=["All Reports", "My Reports"],command=self.filter_reports)
+        self.owner_filter = ctk.CTkOptionMenu(self,values=["All Reports", "My Reports"],command=self.filter_reports,fg_color = GUIcolours[7],font=("Avenir Next W1G", fontSize[1]))
         self.owner_filter.grid(row=2, column=1, padx=20, pady=5, sticky="ew")
+
+        # Location filter
+        self.location_filter = ctk.CTkOptionMenu(self,values=["All"] + list(locations.keys()),command=self.filter_reports,fg_color = GUIcolours[7],font=("Avenir Next W1G", fontSize[1]))
+        self.location_filter.grid(row=3, column=0, padx=20, pady=5, sticky="ew")
+
+        # Item type filter
+        self.item_filter = ctk.CTkOptionMenu(self,values=["All"] + list(items.keys()),command=self.filter_reports,fg_color = GUIcolours[7],font=("Avenir Next W1G", fontSize[1]))
+        self.item_filter.grid(row=3, column=1, padx=20, pady=5, sticky="ew")
 
         # Scrollable reports area
         self.reports_frame = ctk.CTkScrollableFrame(self,fg_color="transparent",border_width=10,border_color=GUIcolours[1])
-        self.reports_frame.grid(row=3, column=0, padx=20, pady=20,columnspan=2, sticky="nsew")
+        self.reports_frame.grid(row=4, column=0, padx=20, pady=20,columnspan=2, sticky="nsew")
 
 
         self.grid_columnconfigure((0, 1), weight=1)
-        self.grid_rowconfigure(3, weight=1)
+        self.grid_rowconfigure(4, weight=1)
 
         
 
@@ -316,6 +323,8 @@ class BrowseReportFrame(ctk.CTkFrame):
         search_text = self.search_entry.get().lower().strip()
         selected_type = self.type_filter.get().lower()
         selected_owner = self.owner_filter.get()
+        selected_location = self.location_filter.get()
+        selected_item = self.item_filter.get()
 
         filtered_reports = []
 
@@ -348,6 +357,15 @@ class BrowseReportFrame(ctk.CTkFrame):
                     continue
 
                 if report.get("created_by") != current_user_id:
+                    continue
+            # Location filter
+            if selected_location != "All":
+                if report.get("location") != selected_location:
+                    continue
+
+            # Item type filter
+            if selected_item != "All":
+                if report.get("item_type") != selected_item:
                     continue
 
             filtered_reports.append(report)
@@ -384,15 +402,6 @@ class BrowseReportFrame(ctk.CTkFrame):
             ).pack(pady=20)
             return
 
-        for report in reports:
-            entry = EntryFrame(
-                self.reports_frame,
-                self.app,
-                report
-            )
-
-            entry.pack(fill="x", padx=5, pady=5)
-
 
         
 
@@ -409,20 +418,27 @@ class EntryFrame(ctk.CTkFrame):
         item_date =     report["item_date"]
         reference =     report["reference_code"]
 
-        self.title_label = ctk.CTkLabel(self,text=f"{title} - {report_type}",font=("Avenir Next W1G", fontSize[2]))
-        self.title_label.pack(anchor="w", padx=10, pady=3)
+        self.label_frame = ctk.CTkFrame(self,fg_color="transparent")
+        self.label_frame.pack(pady=10, padx = 10, fill=ctk.X)
+        self.title_label = ctk.CTkLabel(self.label_frame,text=title,font=("Avenir Next W1G", fontSize[2]),text_color=GUIcolours[1])
+        self.title_label.pack(side=ctk.LEFT, padx=10)
 
-        self.item_type_location_label = ctk.CTkLabel(self,text=f"{item_type} • {location}",font=("Avenir Next W1G", fontSize[1]))
-        self.item_type_location_label.pack(anchor="w", padx=10)
+        self.lost_found_label = ctk.CTkLabel(self.label_frame,text= report_type,font=("Avenir Next W1G", fontSize[2]),text_color=GUIcolours[1], fg_color=GUIcolours[7],corner_radius=20)
+        self.lost_found_label.pack(side=ctk.RIGHT, padx=10)
+        if report_type == "Found":
+            self.lost_found_label.configure(text_color=GUIcolours[5], fg_color=GUIcolours[6])
 
-        self.description_label = ctk.CTkLabel(self,text=description,wraplength=320,font=("Avenir Next W1G", fontSize[1]))
-        self.description_label.pack(anchor="w", padx=10)
+        self.item_type_location_label = ctk.CTkLabel(self,text=f"{item_type} • {location}",font=("Avenir Next W1G", fontSize[1]),text_color=GUIcolours[1])
+        self.item_type_location_label.pack(anchor="w", padx=15)
 
-        self.date_label = ctk.CTkLabel(self,text=f"Item date: {item_date}",font=("Avenir Next W1G", fontSize[0]))
-        self.date_label.pack(anchor="w", padx=10)
+        self.description_label = ctk.CTkLabel(self,text=description,wraplength=320,font=("Avenir Next W1G", fontSize[1]),text_color=GUIcolours[1])
+        self.description_label.pack(anchor="w", padx=15)
 
-        self.reference_label = ctk.CTkLabel(self,text=f"Reference: {reference}",font=("Avenir Next W1G", fontSize[0]))
-        self.reference_label.pack(anchor="w", padx=10, pady=3)
+        self.date_label = ctk.CTkLabel(self,text=f"Item date: {item_date}",font=("Avenir Next W1G", fontSize[0]),text_color=GUIcolours[1])
+        self.date_label.pack(anchor="w", padx=15)
+
+        self.reference_label = ctk.CTkLabel(self,text=f"Reference: {reference}",font=("Avenir Next W1G", fontSize[0]),text_color=GUIcolours[1])
+        self.reference_label.pack(anchor="w", padx=15, pady=5)
 
 
 
@@ -435,7 +451,8 @@ class SubmitReportFrame(ctk.CTkFrame):
         self.app = app#used for calling functions that live in the App class
         self.report_type = report_type
 
-        self.top_title = ctk.CTkLabel(self, text = f"  {self.report_type} Report ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
+
+        self.top_title = ctk.CTkLabel(self, text = f" {self.report_type} Report ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
         self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
 
         self.location_title = ctk.CTkLabel(self, text="  Location : ", font=("Avenir Next W1G", fontSize[1]),text_color=GUIcolours[1], bg_color="transparent", height = 20)
@@ -497,14 +514,6 @@ class SubmitReportFrame(ctk.CTkFrame):
         self.calender.set_allow_manual_input(True)
         self.calender.grid(row=4, column=1, padx=20, pady=20)
 
-
-
-        self.submit_button = ctk.CTkButton(self, text="Submit",
-                                                    font=("Avenir Next W1G", fontSize[1]),
-                                                    fg_color=GUIcolours[1],
-                                                    command = self.submit_button_callbck)
-
-        self.submit_button.grid(row=6, column=0, padx=20, pady=10, columnspan = 2)
     
 
         self.error_message = ctk.CTkLabel(self, text="",
@@ -512,7 +521,27 @@ class SubmitReportFrame(ctk.CTkFrame):
                                           text_color=GUIcolours[3], 
                                           bg_color="transparent",
                                           height = 20)
-        self.error_message.grid(row=7, column=0, padx=20, pady=10, columnspan = 2)
+        self.error_message.grid(row=6, column=0, padx=20, pady=10, columnspan = 2)
+
+        self.report_type_button = ctk.CTkButton(self, text= f"Switch to {self.opposite_report_type()} Report",
+                                                    font=("Avenir Next W1G", fontSize[1]),
+                                                    text_color = GUIcolours[1],
+                                                    fg_color=GUIcolours[4],
+                                                    command = self.report_type_button_callback)
+
+        self.report_type_button.grid(row=7, column=0, padx=20, pady=25)
+
+        self.submit_button = ctk.CTkButton(self, text="Submit",
+                                                    font=("Avenir Next W1G", fontSize[1]),
+                                                    fg_color=GUIcolours[1],
+                                                    command = self.submit_button_callbck)
+
+        self.submit_button.grid(row=7, column=1, padx=20, pady=10, columnspan = 2)
+
+        self.grid_columnconfigure((0, 1), weight=1)
+        self.grid_rowconfigure(7, weight=1)
+        
+
 
     def submit_button_callbck(self):
         
@@ -535,7 +564,17 @@ class SubmitReportFrame(ctk.CTkFrame):
                 self.error_message_change(message, error = False)
         else:
             self.error_message_change(error_message)
-            
+    def opposite_report_type(self):
+        if self.report_type == report_types[0]:
+            return  report_types[1] 
+        else:
+            return report_types[0] 
+
+    def report_type_button_callback(self):
+        self.report_type = self.opposite_report_type()
+        self.top_title.configure(text= f"{self.report_type} Report")
+        self.report_type_button.configure(text= f"Switch to {self.opposite_report_type()} Report")
+
 
     def locationOM_callback(self, choice):
         print("location clicked:", choice)

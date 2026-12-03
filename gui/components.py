@@ -26,10 +26,11 @@ def create_entry(parent, label_text, placeholder, row, show = None):
     return entry
 
 
-def create_button(parent, label_text, command, row, column = 0, columnspan = 1, show = None, colour = 1):
+def create_button(parent, label_text, command, row, column = 0, columnspan = 1, show = None, colour = 1, text_colour = 4):
     button = ctk.CTkButton(parent, text= label_text,
                             font=("Avenir Next W1G", fontSize[1]),
                             fg_color = GUIcolours[colour],
+                            text_color = GUIcolours[text_colour],
                             command = command)
 
     button.grid(row = row, column=column, padx=20, pady=10, columnspan = columnspan)

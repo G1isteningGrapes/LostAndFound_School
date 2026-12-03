@@ -1,8 +1,8 @@
 # This file will store the reused variables across all the python files in this project, Idealy we don't want to change them outside of this file
 
-GUIcolours = [  "#FDF0D5",  "#669BBC",   "#003049",   "#780000", "#C3C3C3", "#008000"] 
-#         light yellow,  light blue,   dark blue    dark red.      grey     green
-
+GUIcolours = [  "#FDF0D5",  "#669BBC",   "#003049",   "#780000", "#C3C3C3", "#008000", "#85d285", "#9AC5E0"] 
+#         light yellow,  light blue,   dark blue    dark red.      grey     green    light green   even lighter blue
+ 
 locations = ["Other", "Athletics Complex", "BAC","Carnegie Hall", "Cafeteria", "KC Irving Center", "Library","Huggins Science Hall","Patterson Hall", "U Hall", "Outside"] 
 
 items = ["Other", "Bag" ,"Card", "Clothing item", "Electronic", "I.D.", "Keys", "Water bottle"]
@@ -13,3 +13,5 @@ colours = ["Black","White", "Grey", "Silver", "Gold", "Brown", "Red", "Orange", 
 tabOptions = [ "Submit Report", "Browse reports","Sign up/ Log in"]
 
 fontSize = [ 10, 15, 20]
+
+report_types = ["Lost", "Found"]
