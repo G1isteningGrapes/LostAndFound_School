@@ -1,7 +1,7 @@
 # Logic: takes the data from the GUI dropdowns, sorts it, and stores it.
 from database.database import get_item_types, get_locations
 from database.authentication import register_user, authenticate_user
-from database.reports import submit_report
+from database.reports import submit_report, get_reports
 import uuid
 import json
 from datetime import datetime
@@ -24,10 +24,42 @@ STATUS_RETURNED = "returned"
 # Item types
 VALID_ITEM_TYPES = get_item_types() #fetching from the database
 VALID_LOCATION_TYPES = get_locations()
+
 reports = []
 
+ITEM_TYPE_NAMES = {
+    value: key
+    for key, value in VALID_ITEM_TYPES.items()
+}
 
+LOCATION_NAMES = {
+    value: key
+    for key, value in VALID_LOCATION_TYPES.items()
+}
 
+def load_reports():
+    return get_reports()
+    
+def fetch_reports_for_browsing():
+
+    reports = get_reports()
+
+    for report in reports:
+        report["item_type"] = ITEM_TYPE_NAMES.get(
+            report["item_type_id"], "Unknown"
+        )
+
+        report["location"] = LOCATION_NAMES.get(
+            report["location_id"], "Unknown"
+        )
+
+        # Use the description as the display title
+        report["title"] = report["description"]
+
+        if len(report["title"]) > 40:
+            report["title"] = report["title"][:37] + "..."
+
+    return reports
 
 def passwordLengthCheck(password):
     if MAX_PASSWORD_LENGTH >= len(password) >= MIN_PASSWORD_LENGTH :

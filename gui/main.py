@@ -275,27 +275,154 @@ class BrowseReportFrame(ctk.CTkFrame):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
 
         self.app = app
+        self.app.configure(geometry = "600x600")
 
-        self.top_title = ctk.CTkLabel(self, text = "  Browse Reports ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
-        self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
+        # Retrieve reports once when the page opens
+        self.all_reports = logic.fetch_reports_for_browsing()
 
-        self.reports_frame = ctk.CTkFrame(self, fg_color="transparent", border_width=10, border_color=GUIcolours[1])
-        self.reports_frame.grid(row = 1 ,padx=20, pady=20,  columnspan = 2)
-        # add search bar
-        # populates with more frames of the existing reports in the database, I need to add a EntryReportFrame that just lists the refrence code, location, item type, date lost, date reported
-        # i'll sort them by pages storing a few per page
+        self.top_title = ctk.CTkLabel(self, text="Browse Reports",font=("Avenir Next W1G", fontSize[2]),text_color=GUIcolours[1],height=20)
+        self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan=2)
+
+
+        # Search bar
+        self.search_entry = ctk.CTkEntry(self,placeholder_text="Search descriptions or reference codes...")
+
+        self.search_entry.grid(row=1, column=0, padx=20, pady=10, sticky="ew")
+        self.search_entry.bind("<KeyRelease>", self.filter_reports)
+
+        # Lost / Found filter
+        self.type_filter = ctk.CTkOptionMenu(self,values=["All", "Lost", "Found"],command=self.filter_reports)
+        self.type_filter.grid(row=2, column=0, padx=20, pady=5, sticky="ew")
+
+        # All reports / My reports filter
+        self.owner_filter = ctk.CTkOptionMenu(self,values=["All Reports", "My Reports"],command=self.filter_reports)
+        self.owner_filter.grid(row=2, column=1, padx=20, pady=5, sticky="ew")
+
+        # Scrollable reports area
+        self.reports_frame = ctk.CTkScrollableFrame(self,fg_color="transparent",border_width=10,border_color=GUIcolours[1])
+        self.reports_frame.grid(row=3, column=0, padx=20, pady=20,columnspan=2, sticky="nsew")
+
+
+        self.grid_columnconfigure((0, 1), weight=1)
+        self.grid_rowconfigure(3, weight=1)
+
+        
+
+        self.display_reports(self.all_reports)
+
+        
+
+    def filter_reports(self, selection=None):
+        search_text = self.search_entry.get().lower().strip()
+        selected_type = self.type_filter.get().lower()
+        selected_owner = self.owner_filter.get()
+
+        filtered_reports = []
+
+        # Get the currently logged-in user's ID
+        current_user_id = (
+            self.app.current_user.id
+            if self.app.current_user is not None
+            else None
+        )
+
+        for report in self.all_reports:
+
+            # Search description and reference code
+            searchable_text = (
+                report.get("description", "") + " " +
+                report.get("reference_code", "")
+            ).lower()
+
+            if search_text not in searchable_text:
+                continue
+
+            # Filter Lost / Found
+            if selected_type != "all":
+                if report["report_type"].lower() != selected_type:
+                    continue
+
+            # Filter reports submitted by current user
+            if selected_owner == "My Reports":
+                if current_user_id is None:
+                    continue
+
+                if report.get("created_by") != current_user_id:
+                    continue
+
+            filtered_reports.append(report)
+
+        self.display_reports(filtered_reports)
+
+    def display_reports(self, reports):
+
+        # Remove previously displayed reports
+        for widget in self.reports_frame.winfo_children():
+            widget.destroy()
+
+        if not reports:
+            no_results = ctk.CTkLabel(
+                self.reports_frame,
+                text="No matching reports found."
+            )
+            no_results.pack(padx=10, pady=20)
+            return
+
+        # Display matching reports
+        for report in reports:
+            entry = EntryFrame(
+                self.reports_frame,
+                self.app,
+                report
+            )
+            entry.pack(fill="x", padx=10, pady=10)
+        
+        if not reports:
+            ctk.CTkLabel(
+                self.reports_frame,
+                text="No reports found."
+            ).pack(pady=20)
+            return
+
+        for report in reports:
+            entry = EntryFrame(
+                self.reports_frame,
+                self.app,
+                report
+            )
+
+            entry.pack(fill="x", padx=5, pady=5)
+
+
+        
 
 class EntryFrame(ctk.CTkFrame):
-    def __init__(self, parent, app):
+    def __init__(self, parent, app, report):
         super().__init__(parent,  fg_color="transparent", border_width=5, border_color=GUIcolours[1])
 
         self.app = app
-        self.report_type, self.title, self.item_type, self.location, self.description, self.date, self.refrence = logic.fetch_report_details()
+        report_type =   report["report_type"].capitalize()
+        title =         report["title"]
+        item_type =     report["item_type"]
+        location =      report["location"]
+        description =   report["description"]
+        item_date =     report["item_date"]
+        reference =     report["reference_code"]
 
-        self.title_label = create_label(self, self.bold + " - " + self.report_type , 0, fontsize = 3 )
-        self.item_type_location_label = create_label(self, self.item_type + " • " + self.location, 1 )
-        self.description_date_label = create_label(self, self.description+ ", reported " + self.location, 2 )
-        self.refrence_label = create_label(self, "Refrence: " + self.refrence, 3 )
+        self.title_label = ctk.CTkLabel(self,text=f"{title} - {report_type}",font=("Avenir Next W1G", fontSize[2]))
+        self.title_label.pack(anchor="w", padx=10, pady=3)
+
+        self.item_type_location_label = ctk.CTkLabel(self,text=f"{item_type} • {location}",font=("Avenir Next W1G", fontSize[1]))
+        self.item_type_location_label.pack(anchor="w", padx=10)
+
+        self.description_label = ctk.CTkLabel(self,text=description,wraplength=320,font=("Avenir Next W1G", fontSize[1]))
+        self.description_label.pack(anchor="w", padx=10)
+
+        self.date_label = ctk.CTkLabel(self,text=f"Item date: {item_date}",font=("Avenir Next W1G", fontSize[0]))
+        self.date_label.pack(anchor="w", padx=10)
+
+        self.reference_label = ctk.CTkLabel(self,text=f"Reference: {reference}",font=("Avenir Next W1G", fontSize[0]))
+        self.reference_label.pack(anchor="w", padx=10, pady=3)
 
 
 
