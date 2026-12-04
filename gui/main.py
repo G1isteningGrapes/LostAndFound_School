@@ -208,22 +208,7 @@ class SignedInFrame(ctk.CTkFrame):
             self.last_chance_title.configure(text = "  Are you sure you want to Log out ? ")
             self.log_out_tries += 1
 
-        #sign out button
-class LogOutFrame(ctk.CTkFrame):
-    def __init__(self, parent, window, app):
-        super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
 
-        self.app = app
-        self.app.current_user = user 
-
-        self.email = "** to be replaced **"
-
-        self.top_title = ctk.CTkLabel(self, text = f"  You are currently signed in as {self.email} ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
-        self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
-        self.top_title = ctk.CTkLabel(self, text = f"  Are you sure you want to Log out ",font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[3], bg_color="transparent", height = 20)
-        self.top_title.grid(row=1, column=0, padx=20, pady=20, columnspan = 2)
-
-        self.log_out_button = create_button(self, "Log Out", self.app.logout, 2, colour = 3)
 
 class App(ctk.CTk):
 
