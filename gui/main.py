@@ -390,7 +390,8 @@ class BrowseReportFrame(ctk.CTkFrame):
         if not reports:
             no_results = ctk.CTkLabel(
                 self.reports_frame,
-                text="No matching reports found."
+                text="No matching reports found.",
+                text_color = GUIcolours[1]
             )
             no_results.pack(padx=10, pady=20)
             return
@@ -407,7 +408,8 @@ class BrowseReportFrame(ctk.CTkFrame):
         if not reports:
             ctk.CTkLabel(
                 self.reports_frame,
-                text="No reports found."
+                text="No reports found.",
+                text_color = GUIcolours[1]
             ).pack(pady=20)
             return
 
