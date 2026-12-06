@@ -38,12 +38,14 @@ def get_locations():
     return {
         location["name"]: location["id"]
         for location in response.data}
-        
+
 def get_report_by_reference(reference_code):
     try:
         response = (
             supabase.table("reported_items")
-            .select("*")
+            .select("reference_code, item_type_id, "
+                "location_id, item_date, description, "
+                "report_type, status")
             .eq("reference_code", reference_code)
             .execute()
         )

@@ -10,7 +10,7 @@ def register_user(email, password, student_id):
                     "student_id": student_id}}
         })
 
-        return response
+        return response.user
 
     except Exception as error:
         print("Registration failed:", error)

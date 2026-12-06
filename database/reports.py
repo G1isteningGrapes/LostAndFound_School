@@ -17,14 +17,16 @@ def submit_report(report_data):
 
 
 def get_reports():
-
     try:
         response = (
             supabase.table("reported_items")
-            .select("*")
+            .select(
+                "id, reference_code, description, location_id, "
+                "item_type_id, item_date, report_type, status, created_by"
+            )
+            .order("item_date", desc=True)
             .execute()
         )
-
         return response.data
 
     except Exception as error:

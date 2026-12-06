@@ -5,7 +5,6 @@ from pathlib import Path
 from . import lost_and_found_logic as logic
 from .config import GUIcolours, tabOptions, fontSize, report_types 
 from database.database import get_item_types, get_locations
-#from database.authentication import register_user, authenticate_user
 from .components import create_entry, create_button, create_label
 
 #----dealing with the fonts---------------------------
@@ -114,7 +113,6 @@ class SignUpFrame(ctk.CTkFrame):
         if valid:
             self.create_account_button.configure(state ="disabled")
             self.app.current_user = logic.create_account(user, email, password, password_retry, student_id)
-            #self.create_account_button.configure(state ="normal")
             self.window.open_signed_in_frame()
         else:
             self.error_message_change(error_message)
@@ -190,14 +188,18 @@ class SignedInFrame(ctk.CTkFrame):
 
         self.app = app 
         self.log_out_tries = 0
-        self.email = "** to be replaced **"
+        self.email = self.app.current_user.email
         self.window = window
+        self.student_id = self.app.current_user.user_metadata.get("student_id", "Unknown")
 
-        self.top_title = ctk.CTkLabel(self, text = f"  You are currently signed in as {self.email} ",font=("Avenir Next W1G", fontSize[1]), text_color=GUIcolours[1], bg_color="transparent", height = 20)
-        self.top_title.grid(row=0, column=0, padx=20, pady=20, columnspan = 2)
-        self.last_chance_title = ctk.CTkLabel(self, text = "", font=("Avenir Next W1G", fontSize[2]), text_color=GUIcolours[3], bg_color="transparent", height = 20)
-        self.last_chance_title.grid(row=1, column=0, padx=20, pady=20, columnspan = 2)
-        self.log_out_button = create_button(self, "Log Out", self.log_out_button_callback, 2, colour= 3, text_colour= 0, columnspan = 2)
+        self.top_title = create_label(self, f"  You are currently signed in as \n{self.email} ", 0 , fontsize = 2)
+        self.id_title = create_label(self, f"  Your student ID : {self.student_id} ", 1 , fontsize = 2)
+
+        self.last_chance_title = create_label(self,"", 2, text_colour=3)
+
+        self.log_out_button = create_button(self, "Log Out", self.log_out_button_callback, 3, colour= 3, text_colour= 0, columnspan = 2, pady=25)
+
+        self.close_button = create_button(self, "Close", self.close_button_callback, 4, colour = 4, text_colour = 1, columnspan = 2, pady=25)
 
     def log_out_button_callback(self):
         if self.log_out_tries > 0:
@@ -207,6 +209,9 @@ class SignedInFrame(ctk.CTkFrame):
         else:
             self.last_chance_title.configure(text = "  Are you sure you want to Log out ? ")
             self.log_out_tries += 1
+    def close_button_callback(self):
+        self.window.destroy()
+        self.app.account_window = None
 
 
 

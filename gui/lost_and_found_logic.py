@@ -56,8 +56,8 @@ def fetch_reports_for_browsing():
         # Use the description as the display title
         report["title"] = report["description"]
 
-        if len(report["title"]) > 40:
-            report["title"] = report["title"][:37] + "..."
+        if len(report["title"]) > 21:
+            report["title"] = report["title"][:20] + "..."
 
     return reports
 
@@ -190,4 +190,6 @@ def process_report(location, item_type, item_date, description, report_type):
     if response:
         reference_code = response[0]["reference_code"]
         return True, f"Report submitted, your refrence code is : {reference_code}"
+    else:
+        return False, f"Report failed to get submitted"
 

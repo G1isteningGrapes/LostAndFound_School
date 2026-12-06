@@ -26,19 +26,19 @@ def create_entry(parent, label_text, placeholder, row, show = None):
     return entry
 
 
-def create_button(parent, label_text, command, row, column = 0, columnspan = 1, show = None, colour = 1, text_colour = 4):
+def create_button(parent, label_text, command, row, column = 0, columnspan = 1, colour = 1, text_colour = 4, pady = 10, font_size = 1):
     button = ctk.CTkButton(parent, text= label_text,
-                            font=("Avenir Next W1G", fontSize[1]),
+                            font=("Avenir Next W1G", fontSize[font_size]),
                             fg_color = GUIcolours[colour],
                             text_color = GUIcolours[text_colour],
                             command = command)
 
-    button.grid(row = row, column=column, padx=20, pady=10, columnspan = columnspan)
+    button.grid(row = row, column=column, padx=20, pady=pady, columnspan = columnspan)
 
     return button
 
-def create_label(parent, label_text, row, column = 0, fontsize = 2, columnspan = 1, show = None, colour = 1):
-    label = ctk.CTkLabel(parent, text = label_text,font=("Avenir Next W1G", fontSize[fontsize]), text_color=colour, bg_color="transparent", height = 20, show = show)
+def create_label(parent, label_text, row, column = 0, fontsize = 2, columnspan = 1, text_colour = 1):
+    label = ctk.CTkLabel(parent, text = label_text,font=("Avenir Next W1G", fontSize[fontsize]), text_color=GUIcolours[text_colour], bg_color="transparent", height = 20)
     label.grid(row= row, column=column, padx=20, pady=20, columnspan = columnspan)
     return label
 # I want to make create_button and create_label and create_dropdown to make it more modular
