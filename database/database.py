@@ -1,10 +1,14 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from supabase import create_client
 
-# Load environment variables
-load_dotenv()
 
+# Find the project root
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# Load .env from the project root
+load_dotenv(PROJECT_ROOT / ".env")
+# Load environment variables
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
