@@ -283,6 +283,8 @@ class BrowseReportFrame(ctk.CTkFrame):
         super().__init__(parent,  fg_color="transparent", border_width=10, border_color=GUIcolours[1])
 
         self.app = app
+        self.default_item_type = "All item types"
+        self.default_location = "All locations"
         self.app.configure(geometry = "600x600")
 
         # Retrieve reports once when the page opens
@@ -299,19 +301,19 @@ class BrowseReportFrame(ctk.CTkFrame):
         self.search_entry.bind("<KeyRelease>", self.filter_reports)
 
         # Lost / Found filter
-        self.type_filter = ctk.CTkOptionMenu(self,values=["All", "Lost", "Found"],command=self.filter_reports,fg_color = GUIcolours[7],font=("Avenir Next W1G", fontSize[1]))
+        self.type_filter = ctk.CTkOptionMenu(self,values=["All", "Lost", "Found"],command=self.filter_reports,fg_color = GUIcolours[1],font=("Avenir Next W1G", fontSize[1]))
         self.type_filter.grid(row=2, column=0, padx=20, pady=5, sticky="ew")
 
         # All reports / My reports filter
-        self.owner_filter = ctk.CTkOptionMenu(self,values=["All Reports", "My Reports"],command=self.filter_reports,fg_color = GUIcolours[7],font=("Avenir Next W1G", fontSize[1]))
+        self.owner_filter = ctk.CTkOptionMenu(self,values=["All Reports", "My Reports"],command=self.filter_reports,fg_color = GUIcolours[1],font=("Avenir Next W1G", fontSize[1]))
         self.owner_filter.grid(row=2, column=1, padx=20, pady=5, sticky="ew")
 
         # Location filter
-        self.location_filter = ctk.CTkOptionMenu(self,values=["All"] + list(locations.keys()),command=self.filter_reports,fg_color = GUIcolours[7],font=("Avenir Next W1G", fontSize[1]))
+        self.location_filter = ctk.CTkOptionMenu(self,values=[self.default_location] + list(locations.keys()),command=self.filter_reports,fg_color = GUIcolours[1],font=("Avenir Next W1G", fontSize[1]))
         self.location_filter.grid(row=3, column=0, padx=20, pady=5, sticky="ew")
 
         # Item type filter
-        self.item_filter = ctk.CTkOptionMenu(self,values=["All"] + list(items.keys()),command=self.filter_reports,fg_color = GUIcolours[7],font=("Avenir Next W1G", fontSize[1]))
+        self.item_filter = ctk.CTkOptionMenu(self,values=[self.default_item_type] + list(items.keys()),command=self.filter_reports,fg_color = GUIcolours[1],font=("Avenir Next W1G", fontSize[1]))
         self.item_filter.grid(row=3, column=1, padx=20, pady=5, sticky="ew")
 
         # Scrollable reports area
@@ -368,12 +370,12 @@ class BrowseReportFrame(ctk.CTkFrame):
                 if report.get("created_by") != current_user_id:
                     continue
             # Location filter
-            if selected_location != "All":
+            if selected_location != self.default_location:
                 if report.get("location") != selected_location:
                     continue
 
             # Item type filter
-            if selected_item != "All":
+            if selected_item != self.default_item_type:
                 if report.get("item_type") != selected_item:
                     continue
 
@@ -567,6 +569,7 @@ class SubmitReportFrame(ctk.CTkFrame):
 
         if valid:
             if self.app.current_user is None:
+                self.error_message_change("Must be signed in to submit report")
                 self.app.open_account_window() #prompts user to login in order to submit a report
             else:
                 print("User is logged in!")
@@ -594,9 +597,9 @@ class SubmitReportFrame(ctk.CTkFrame):
         print("Item:", choice)
     def error_message_change(self, error_message, error = True):
         if error:
-            self.error_message.configure(text = f"ERROR : {error_message}", text_color = GUIcolours[3])
+            self.error_message.configure(text = f"ERROR : {error_message}", text_color = GUIcolours[3]) # text in red
         else:
-            self.error_message.configure(text = f"{error_message}", text_color = GUIcolours[5])
+            self.error_message.configure(text = f"{error_message}", text_color = GUIcolours[5]) # text in green 
         self.error_message.update()
 
 
